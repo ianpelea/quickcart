@@ -1,6 +1,7 @@
-// Root router — mounts feature routers. Orders routes are added in PR 4.
+// Root router — mounts feature routers.
 
 import { Router } from 'express';
+import { ordersRouter } from './orders.routes';
 import { productsRouter } from './products.routes';
 
 export const apiRouter = Router();
@@ -10,3 +11,4 @@ apiRouter.get('/health', (_req, res) => {
 });
 
 apiRouter.use('/products', productsRouter);
+apiRouter.use('/orders', ordersRouter);

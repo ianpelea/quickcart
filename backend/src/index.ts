@@ -3,6 +3,10 @@
 
 import { createApp } from './app';
 import { env } from './config/env';
+import { registerEventHandlers } from './events/registerHandlers';
+
+// Wire domain event handlers (e.g. stock deduction on order.created) before serving.
+registerEventHandlers();
 
 const app = createApp();
 
