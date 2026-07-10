@@ -59,8 +59,11 @@ listeners (emails, analytics) to the same event without changing the order logic
 
 ## Prerequisites
 
-- Node.js >= 18
+- Node.js >= 20 (an active LTS; tested on 20 and 22 — see `.nvmrc`)
 - A free [Supabase](https://supabase.com) account
+
+> Using [nvm](https://github.com/nvm-sh/nvm)? Run `nvm use` in the project root to
+> switch to the version pinned in `.nvmrc`.
 
 ## Setup
 
