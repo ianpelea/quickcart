@@ -14,7 +14,7 @@
   --qc-ink: #1e2233;
   --qc-muted: #6b7280;
   --qc-surface: #ffffff;
-  --qc-bg: #ffffff;
+  --qc-bg: #f6f7fb;
   --qc-border: #e7e8ee;
   --qc-success: #16a34a;
   --qc-danger: #dc2626;
@@ -424,8 +424,107 @@ a:hover {
   color: #cbd0dd;
 }
 
-/* ---- Toasts: soften Bootstrap's flat colors ---- */
-.toast {
-  border-radius: 0.75rem !important;
-  box-shadow: var(--qc-shadow-lg) !important;
+/* ================================================================== *
+ * Toasts — custom card style, anchored top-left
+ * ================================================================== */
+.qc-toast-container {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: min(360px, calc(100vw - 2rem));
+}
+.qc-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--qc-surface);
+  border: 1px solid var(--qc-border);
+  border-left: 4px solid var(--qc-primary);
+  border-radius: 0.8rem;
+  box-shadow: var(--qc-shadow-lg);
+  animation: qc-toast-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qc-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--qc-primary-soft);
+  color: var(--qc-primary);
+}
+.qc-toast-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.qc-toast-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--qc-ink);
+  line-height: 1.2;
+}
+.qc-toast-msg {
+  margin: 0.15rem 0 0;
+  font-size: 0.83rem;
+  color: var(--qc-muted);
+  line-height: 1.35;
+}
+.qc-toast-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #9ca3af;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.qc-toast-close:hover {
+  background: #f3f4f6;
+  color: var(--qc-ink);
+}
+.qc-toast--success {
+  border-left-color: var(--qc-success);
+}
+.qc-toast--success .qc-toast-icon {
+  background: #e7f7ee;
+  color: var(--qc-success);
+}
+.qc-toast--danger {
+  border-left-color: var(--qc-danger);
+}
+.qc-toast--danger .qc-toast-icon {
+  background: #fdeaea;
+  color: var(--qc-danger);
+}
+.qc-toast--info {
+  border-left-color: var(--qc-primary);
+}
+
+@keyframes qc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qc-toast {
+    animation: none;
+  }
 }

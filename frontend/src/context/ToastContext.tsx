@@ -4,6 +4,7 @@
 // Call `showToast(message, variant)` from anywhere under the provider.
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { CheckIcon, CloseIcon, InfoIcon, WarningIcon } from '@/components/icons';
 
 type ToastVariant = 'success' | 'danger' | 'info';
 
@@ -12,6 +13,12 @@ interface Toast {
   message: string;
   variant: ToastVariant;
 }
+
+const VARIANT_META: Record<ToastVariant, { title: string; icon: React.ReactNode }> = {
+  success: { title: 'Success', icon: <CheckIcon size={18} /> },
+  danger: { title: 'Something went wrong', icon: <WarningIcon size={18} /> },
+  info: { title: 'Heads up', icon: <InfoIcon size={18} /> },
+};
 
 interface ToastContextValue {
   showToast: (message: string, variant?: ToastVariant) => void;
@@ -35,27 +42,24 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
-        className="toast-container position-fixed bottom-0 end-0 p-3"
-        style={{ zIndex: 1080 }}
-        aria-live="polite"
-        aria-atomic="true"
-      >
+      <div className="qc-toast-container" aria-live="polite" aria-atomic="true">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`toast show align-items-center text-bg-${toast.variant} border-0 mb-2`}
-            role="alert"
-          >
-            <div className="d-flex">
-              <div className="toast-body">{toast.message}</div>
-              <button
-                type="button"
-                className="btn-close btn-close-white me-2 m-auto"
-                aria-label="Close"
-                onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-              />
+          <div key={toast.id} className={`qc-toast qc-toast--${toast.variant}`} role="alert">
+            <span className="qc-toast-icon" aria-hidden="true">
+              {VARIANT_META[toast.variant].icon}
+            </span>
+            <div className="qc-toast-body">
+              <p className="qc-toast-title">{VARIANT_META[toast.variant].title}</p>
+              <p className="qc-toast-msg">{toast.message}</p>
             </div>
+            <button
+              type="button"
+              className="qc-toast-close"
+              aria-label="Close"
+              onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
+            >
+              <CloseIcon size={14} />
+            </button>
           </div>
         ))}
       </div>
