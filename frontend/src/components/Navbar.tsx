@@ -64,6 +64,11 @@ export function Navbar() {
                 </Link>
               </li>
             )}
+            <li className="nav-item">
+              <Link className={`nav-link ${isActive('/stats') ? 'active' : ''}`} href="/stats">
+                Analytics
+              </Link>
+            </li>
           </ul>
           <ul className="navbar-nav align-items-lg-center gap-lg-2">
             <li className="nav-item">

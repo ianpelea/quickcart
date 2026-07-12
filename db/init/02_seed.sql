@@ -1,12 +1,7 @@
--- QuickCart seed data
--- Run this AFTER schema.sql. Safe to re-run: it clears products first.
--- Images use Unsplash source URLs so the listing looks real out of the box.
+-- QuickCart seed data (self-contained Postgres). Runs after 01_schema.sql on
+-- first container start. Images use Unsplash URLs so the listing looks real.
 
-truncate table public.order_items cascade;
-delete from public.orders;
-delete from public.products;
-
-insert into public.products (name, description, price, image_url, stock) values
+insert into products (name, description, price, image_url, stock) values
   ('Aurora Wireless Headphones',
    'Over-ear Bluetooth headphones with active noise cancellation and 30-hour battery life.',
    129.99,

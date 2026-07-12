@@ -6,12 +6,16 @@
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { ToastProvider } from '@/context/ToastContext';
+import { PageViewTracker } from '@/components/PageViewTracker';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <CartProvider>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <PageViewTracker />
+          {children}
+        </ToastProvider>
       </CartProvider>
     </AuthProvider>
   );
