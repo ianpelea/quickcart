@@ -122,4 +122,20 @@ npm --prefix frontend test
 | GET    | `/orders`       | yes  | List the logged-in user's orders               |
 
 Authenticated requests send the Supabase access token as `Authorization: Bearer <token>`.
-Import `postman/QuickCart.postman_collection.json` to try them.
+
+## Postman
+
+The `postman/` folder ships a runnable collection and environment:
+
+- `QuickCart.postman_collection.json` — Health, Auth, Products, Orders (incl. a 401 negative test)
+- `QuickCart.postman_environment.json` — **QuickCart Local** env vars
+
+Steps:
+
+1. Import both files, then select the **QuickCart Local** environment.
+2. Fill in `supabaseUrl`, `supabaseAnonKey`, `email`, and `password` (an account you created via the signup page).
+3. Run **Auth → Login (get token)** — it stores the JWT in `token`.
+4. Run **Products → List products** — it stores the first product's id in `productId`.
+5. Run **Orders → Create order**, then **List my orders**. Re-check the product's stock to see the `order.created` handler deducted it.
+
+The requests chain via test scripts, so running the folders top-to-bottom works without manual copy-paste.
