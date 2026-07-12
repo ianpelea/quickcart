@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
+import { BagIcon, CartIcon } from '@/components/icons';
 
 export function Navbar() {
   const { user, signOut, loading } = useAuth();
@@ -27,7 +28,9 @@ export function Navbar() {
     <nav className="navbar navbar-expand-lg qc-navbar sticky-top py-2">
       <div className="container">
         <Link className="navbar-brand qc-brand" href="/products">
-          <span className="qc-brand-mark">🛒</span>
+          <span className="qc-brand-mark">
+            <CartIcon size={18} />
+          </span>
           QuickCart
         </Link>
         <button
@@ -65,7 +68,9 @@ export function Navbar() {
           <ul className="navbar-nav align-items-lg-center gap-lg-2">
             <li className="nav-item">
               <Link className="nav-link qc-cart-link" href="/cart" aria-label="Cart">
-                <span aria-hidden="true">🛍️</span>
+                <span className="qc-cart-icon d-inline-flex">
+                  <BagIcon size={17} />
+                </span>
                 <span>Cart</span>
                 {itemCount > 0 && <span className="qc-cart-badge">{itemCount}</span>}
               </Link>

@@ -8,6 +8,7 @@ import './globals.css';
 import { BootstrapClient } from '@/components/BootstrapClient';
 import { Navbar } from '@/components/Navbar';
 import { Providers } from '@/components/Providers';
+import { CartIcon } from '@/components/icons';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="container py-4 py-lg-5">{children}</main>
           <footer className="qc-footer py-4 mt-auto">
             <div className="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-              <span className="fw-semibold text-light">🛒 QuickCart</span>
+              <span className="fw-semibold text-light d-inline-flex align-items-center gap-2">
+                <CartIcon size={16} /> QuickCart
+              </span>
               <span className="small">
                 A demo store built with Next.js, Express &amp; Supabase.
               </span>

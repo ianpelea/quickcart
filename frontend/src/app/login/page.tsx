@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { CartIcon } from '@/components/icons';
 
 function LoginForm() {
   const { signIn } = useAuth();
@@ -40,7 +41,9 @@ function LoginForm() {
       <div className="col-12 col-md-7 col-lg-5">
         <div className="qc-auth-card">
           <div className="text-center mb-4">
-            <span className="qc-auth-mark">🛒</span>
+            <span className="qc-auth-mark">
+              <CartIcon size={24} />
+            </span>
             <h1 className="h3 mb-1">Welcome back</h1>
             <p className="text-muted mb-0">Log in to continue shopping.</p>
           </div>

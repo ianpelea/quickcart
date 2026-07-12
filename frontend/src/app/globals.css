@@ -14,7 +14,7 @@
   --qc-ink: #1e2233;
   --qc-muted: #6b7280;
   --qc-surface: #ffffff;
-  --qc-bg: #f6f7fb;
+  --qc-bg: #ffffff;
   --qc-border: #e7e8ee;
   --qc-success: #16a34a;
   --qc-danger: #dc2626;
@@ -62,7 +62,7 @@ a {
   text-decoration: none;
 }
 a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .text-muted {
@@ -166,6 +166,40 @@ a:hover {
   color: #fff;
   font-size: 1rem;
   box-shadow: 0 6px 14px -4px rgba(var(--qc-primary-rgb), 0.6);
+  /* Subtle idle float so the logo feels alive */
+  animation: qc-brand-float 3.2s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.qc-brand-mark > svg {
+  display: block;
+}
+/* On hover: lift the badge and roll the cart across it */
+.qc-brand:hover .qc-brand-mark {
+  animation-play-state: paused;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 10px 20px -6px rgba(var(--qc-primary-rgb), 0.75);
+}
+.qc-brand:hover .qc-brand-mark > svg {
+  animation: qc-cart-roll 0.7s ease;
+}
+
+@keyframes qc-brand-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes qc-cart-roll {
+  0% { transform: translateX(-6px) rotate(-18deg); }
+  60% { transform: translateX(3px) rotate(10deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+
+/* Respect users who prefer less motion — disable the decorative animations */
+@media (prefers-reduced-motion: reduce) {
+  .qc-brand-mark,
+  .qc-brand:hover .qc-brand-mark > svg,
+  .qc-cart-link:hover .qc-cart-icon {
+    animation: none;
+  }
 }
 .qc-navbar .nav-link {
   font-weight: 600;
@@ -186,6 +220,15 @@ a:hover {
   align-items: center;
   gap: 0.4rem;
 }
+.qc-cart-icon {
+  display: inline-block;
+  transform-origin: 50% 0;
+  transition: transform 0.15s ease;
+}
+/* Swing on hover */
+.qc-cart-link:hover .qc-cart-icon {
+  animation: qc-cart-swing 0.6s ease;
+}
 .qc-cart-badge {
   position: absolute;
   top: -6px;
@@ -200,6 +243,14 @@ a:hover {
   background: var(--qc-accent);
   color: #fff;
   font-weight: 700;
+}
+
+@keyframes qc-cart-swing {
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+  100% { transform: rotate(0); }
 }
 .qc-avatar {
   display: inline-flex;

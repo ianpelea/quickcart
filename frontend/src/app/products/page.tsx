@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { getProducts } from '@/lib/api';
 import { ProductCard } from '@/components/ProductCard';
 import { EmptyState, ErrorState } from '@/components/states';
+import { StarIcon } from '@/components/icons';
 import { Product } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -29,7 +30,9 @@ export default async function ProductsPage() {
   return (
     <section>
       <header className="qc-hero mb-4 mb-lg-5">
-        <span className="qc-pill">✦ Fresh drop</span>
+        <span className="qc-pill">
+          <StarIcon size={13} /> Fresh drop
+        </span>
         <h1 className="display-6 mb-2">Everyday gear, ready to ship.</h1>
         <p className="mb-0">
           Hand-picked essentials — headphones, keyboards, bottles and more. Add to cart and

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ApiError, formatPrice, getProduct } from '@/lib/api';
 import { AddToCartButton } from '@/components/AddToCartButton';
+import { LockIcon, ReturnIcon, TruckIcon } from '@/components/icons';
 import { Product } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -92,9 +93,15 @@ export default async function ProductDetailPage({
           <AddToCartButton product={product} />
 
           <ul className="list-unstyled small text-muted mt-4 mb-0 d-flex flex-column gap-2">
-            <li>🚚 Free shipping on every order</li>
-            <li>↩️ 30-day hassle-free returns</li>
-            <li>🔒 Secure checkout</li>
+            <li className="d-flex align-items-center gap-2">
+              <TruckIcon size={16} className="text-primary" /> Free shipping on every order
+            </li>
+            <li className="d-flex align-items-center gap-2">
+              <ReturnIcon size={16} className="text-primary" /> 30-day hassle-free returns
+            </li>
+            <li className="d-flex align-items-center gap-2">
+              <LockIcon size={16} className="text-primary" /> Secure checkout
+            </li>
           </ul>
         </div>
       </div>

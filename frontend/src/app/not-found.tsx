@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { SearchIcon } from '@/components/icons';
 
 export default function NotFound() {
   return (
     <div className="text-center py-5">
-      <span className="qc-state-icon" aria-hidden="true">
-        🔍
+      <span className="qc-state-icon">
+        <SearchIcon size={28} />
       </span>
       <h1 className="display-6 fw-bold">Page not found</h1>
       <p className="text-muted">

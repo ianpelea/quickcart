@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import { EmptyState } from '@/components/states';
+import { LockIcon } from '@/components/icons';
 
 export default function CartPage() {
   const { items, total, updateQuantity, removeItem, clear } = useCart();
@@ -153,7 +154,9 @@ export default function CartPage() {
               {!session && (
                 <p className="form-text text-center mt-2 mb-0">You&apos;ll be asked to log in.</p>
               )}
-              <p className="text-center text-muted small mt-3 mb-0">🔒 Secure checkout</p>
+              <p className="text-center text-muted small mt-3 mb-0 d-flex align-items-center justify-content-center gap-1">
+                <LockIcon size={13} /> Secure checkout
+              </p>
             </div>
           </div>
         </div>

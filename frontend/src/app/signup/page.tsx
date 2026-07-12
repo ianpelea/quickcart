@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { StarIcon } from '@/components/icons';
 
 export default function SignupPage() {
   const { signUp } = useAuth();
@@ -49,7 +50,9 @@ export default function SignupPage() {
       <div className="col-12 col-md-7 col-lg-5">
         <div className="qc-auth-card">
           <div className="text-center mb-4">
-            <span className="qc-auth-mark">✨</span>
+            <span className="qc-auth-mark">
+              <StarIcon size={22} />
+            </span>
             <h1 className="h3 mb-1">Create your account</h1>
             <p className="text-muted mb-0">Join QuickCart — it only takes a moment.</p>
           </div>
