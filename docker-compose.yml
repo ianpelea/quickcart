@@ -42,10 +42,18 @@ services:
     environment:
       # Used only for server-side (SSR) fetches inside the Docker network.
       BACKEND_INTERNAL_URL: http://backend:4000
+      # Bind to all interfaces so the banner shows 0.0.0.0, not the container id.
+      HOSTNAME: "0.0.0.0"
     ports:
       - "3000:3000"
     depends_on:
       - backend
+    # Print a clear, host-reachable URL so it's obvious where to open the app.
+    command: >
+      sh -c "echo '' &&
+             echo '  ➜  QuickCart is running — open http://localhost:3000 in your browser' &&
+             echo '' &&
+             node server.js"
 
 volumes:
   pgdata:
