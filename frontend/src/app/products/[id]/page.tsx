@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ApiError, formatPrice, getProduct } from '@/lib/api';
 import { AddToCartButton } from '@/components/AddToCartButton';
+import { ProductImage } from '@/components/ProductImage';
 import { LockIcon, ReturnIcon, TruckIcon } from '@/components/icons';
 import { Product } from '@/lib/types';
 
@@ -62,9 +63,8 @@ export default async function ProductDetailPage({
 
       <div className="row g-4 g-lg-5 align-items-start">
         <div className="col-12 col-md-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={product.image_url ?? 'https://via.placeholder.com/600x420?text=No+image'}
+          <ProductImage
+            src={product.image_url}
             alt={product.name}
             className="shadow-sm product-detail-img"
           />

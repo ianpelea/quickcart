@@ -8,6 +8,7 @@ import { formatPrice } from '@/lib/api';
 import { Product } from '@/lib/types';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
+import { ProductImage } from '@/components/ProductImage';
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
@@ -23,9 +24,8 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <div className="qc-product-card h-100 d-flex flex-column">
       <Link href={`/products/${product.id}`} aria-label={product.name} className="qc-img-wrap">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={product.image_url ?? 'https://via.placeholder.com/400x300?text=No+image'}
+        <ProductImage
+          src={product.image_url}
           alt={product.name}
           className="product-card-img"
           loading="lazy"
@@ -47,7 +47,7 @@ export function ProductCard({ product }: { product: Product }) {
             ? `${product.description.slice(0, 80)}…`
             : product.description}
         </p>
-        <div className="d-flex justify-content-between align-items-center mt-auto">
+        <div className="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center gap-2 mt-auto">
           <span className="qc-price">{formatPrice(product.price)}</span>
           <button
             className="btn btn-sm btn-primary"

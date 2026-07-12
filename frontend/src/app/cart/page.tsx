@@ -12,7 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import { EmptyState } from '@/components/states';
-import { LockIcon } from '@/components/icons';
+import { CloseIcon, LockIcon } from '@/components/icons';
 
 export default function CartPage() {
   const { items, total, updateQuantity, removeItem, clear } = useCart();
@@ -65,60 +65,62 @@ export default function CartPage() {
         <div className="col-12 col-lg-8">
           <ul className="list-group shadow-sm">
             {items.map((item) => (
-              <li key={item.product.id} className="list-group-item">
-                <div className="d-flex align-items-center gap-3">
+              <li key={item.product.id} className="list-group-item py-3">
+                <div className="d-flex align-items-center gap-3 flex-wrap">
                   <Image
                     src={item.product.image_url ?? 'https://via.placeholder.com/80'}
                     alt={item.product.name}
                     width={64}
                     height={64}
-                    className="rounded object-fit-cover"
+                    className="rounded flex-shrink-0"
                     style={{ objectFit: 'cover' }}
                   />
-                  <div className="flex-grow-1">
-                    <Link href={`/products/${item.product.id}`} className="fw-semibold text-decoration-none text-dark">
+                  <div className="flex-grow-1" style={{ minWidth: 140 }}>
+                    <Link href={`/products/${item.product.id}`} className="fw-semibold text-dark">
                       {item.product.name}
                     </Link>
                     <div className="text-muted small">{formatPrice(item.product.price)} each</div>
                   </div>
-                  <div className="input-group input-group-sm" style={{ width: 120 }}>
+                  <div className="d-flex align-items-center gap-2 gap-sm-3 ms-auto">
+                    <div className="input-group input-group-sm" style={{ width: 110 }}>
+                      <button
+                        className="btn btn-outline-secondary"
+                        onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                        aria-label={`Decrease quantity of ${item.product.name}`}
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        className="form-control text-center"
+                        value={item.quantity}
+                        min={1}
+                        max={item.product.stock}
+                        onChange={(e) => updateQuantity(item.product.id, Number(e.target.value) || 1)}
+                        aria-label={`Quantity of ${item.product.name}`}
+                      />
+                      <button
+                        className="btn btn-outline-secondary"
+                        onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                        aria-label={`Increase quantity of ${item.product.name}`}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <div className="text-end fw-semibold" style={{ minWidth: 70 }}>
+                      {formatPrice(item.product.price * item.quantity)}
+                    </div>
                     <button
-                      className="btn btn-outline-secondary"
-                      onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                      aria-label={`Decrease quantity of ${item.product.name}`}
+                      className="btn btn-sm btn-outline-danger d-inline-flex align-items-center"
+                      onClick={() => {
+                        removeItem(item.product.id);
+                        showToast(`Removed "${item.product.name}"`, 'info');
+                      }}
+                      aria-label={`Remove ${item.product.name}`}
                     >
-                      −
-                    </button>
-                    <input
-                      type="number"
-                      className="form-control text-center"
-                      value={item.quantity}
-                      min={1}
-                      max={item.product.stock}
-                      onChange={(e) => updateQuantity(item.product.id, Number(e.target.value) || 1)}
-                      aria-label={`Quantity of ${item.product.name}`}
-                    />
-                    <button
-                      className="btn btn-outline-secondary"
-                      onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                      aria-label={`Increase quantity of ${item.product.name}`}
-                    >
-                      +
+                      <CloseIcon size={13} />
                     </button>
                   </div>
-                  <div className="text-end" style={{ width: 90 }}>
-                    <strong>{formatPrice(item.product.price * item.quantity)}</strong>
-                  </div>
-                  <button
-                    className="btn btn-sm btn-outline-danger"
-                    onClick={() => {
-                      removeItem(item.product.id);
-                      showToast(`Removed "${item.product.name}"`, 'info');
-                    }}
-                    aria-label={`Remove ${item.product.name}`}
-                  >
-                    ✕
-                  </button>
                 </div>
               </li>
             ))}

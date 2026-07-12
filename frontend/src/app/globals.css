@@ -307,6 +307,18 @@ a:hover {
   font-weight: 600;
   margin-bottom: 0.85rem;
 }
+@media (max-width: 575.98px) {
+  .qc-hero {
+    padding: 1.6rem 1.25rem;
+  }
+  .qc-hero h1 {
+    font-size: 1.6rem;
+  }
+  .qc-hero::after {
+    width: 140px;
+    height: 140px;
+  }
+}
 
 /* ================================================================== *
  * Product card
@@ -364,6 +376,11 @@ a:hover {
   object-fit: cover;
   border-radius: var(--qc-radius);
 }
+@media (max-width: 767.98px) {
+  .product-detail-img {
+    max-height: 300px;
+  }
+}
 .qc-detail-price {
   font-weight: 800;
   font-size: 1.9rem;
@@ -400,6 +417,11 @@ a:hover {
 .qc-summary {
   position: sticky;
   top: 88px;
+}
+@media (max-width: 991.98px) {
+  .qc-summary {
+    position: static;
+  }
 }
 
 /* ================================================================== *

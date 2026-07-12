@@ -64,5 +64,5 @@ insert into public.products (name, description, price, image_url, stock) values
   ('Grove Bamboo Cutting Board',
    'Large organic bamboo cutting board with a juice groove and handles.',
    28.00,
-   'https://images.unsplash.com/photo-1584990347449-a2d4c2c9f8f9?auto=format&fit=crop&w=600&q=80',
+   'https://images.unsplash.com/photo-1556910096-6f5e72db6803?auto=format&fit=crop&w=600&q=80',
    90);
