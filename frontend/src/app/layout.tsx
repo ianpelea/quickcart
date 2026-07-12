@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <CartIcon size={16} /> QuickCart
               </span>
               <span className="small">
-                A demo store built with Next.js, Express &amp; Supabase.
+                A demo store built with Next.js, Express &amp; PostgreSQL.
               </span>
             </div>
           </footer>

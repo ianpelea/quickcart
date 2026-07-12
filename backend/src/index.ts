@@ -1,16 +1,27 @@
-// Server entrypoint. Loads/validates env, wires event handlers (PR 4), and
-// starts the HTTP listener.
+// Server entrypoint. Loads/validates env, waits for the database, wires event
+// handlers, and starts the HTTP listener.
 
 import { createApp } from './app';
+import { waitForDb } from './config/db';
 import { env } from './config/env';
 import { registerEventHandlers } from './events/registerHandlers';
 
-// Wire domain event handlers (e.g. stock deduction on order.created) before serving.
-registerEventHandlers();
+async function start(): Promise<void> {
+  // In Docker the backend can boot before Postgres is ready.
+  await waitForDb();
 
-const app = createApp();
+  // Wire domain event handlers (e.g. stock deduction on order.created) before serving.
+  registerEventHandlers();
 
-app.listen(env.PORT, () => {
+  const app = createApp();
+  app.listen(env.PORT, () => {
+    // eslint-disable-next-line no-console
+    console.log(`QuickCart backend listening on http://localhost:${env.PORT}`);
+  });
+}
+
+start().catch((err) => {
   // eslint-disable-next-line no-console
-  console.log(`QuickCart backend listening on http://localhost:${env.PORT}`);
+  console.error('Failed to start backend:', err);
+  process.exit(1);
 });

@@ -1,26 +1,52 @@
 # QuickCart
 
-A mini full-stack e-commerce app built for a technical exam. Browse products, add them to a cart, check out, and view your order history. Authentication is handled by Supabase; the backend deducts stock through an event-driven pattern.
+A mini full-stack e-commerce app built for a technical exam. Browse products, add
+them to a cart, check out, and view your order history. Runs **out of the box**
+with a single command — no accounts, keys, or external services required.
 
 ## Tech stack
 
-| Layer     | Technology                                        |
-| --------- | ------------------------------------------------- |
-| Frontend  | Next.js (App Router) + TypeScript + Bootstrap     |
-| Backend   | Node.js + Express + TypeScript (layered)          |
-| Database  | Supabase (PostgreSQL)                             |
-| Auth      | Supabase Auth (email/password)                    |
-| API docs  | Postman collection (`/postman`)                   |
+| Layer     | Technology                                              |
+| --------- | ------------------------------------------------------- |
+| Frontend  | Next.js (App Router) + TypeScript + Bootstrap           |
+| Backend   | Node.js + Express + TypeScript (layered)                |
+| Database  | PostgreSQL (`pg`)                                        |
+| Auth      | Local email/password — bcrypt hashing + JWT sessions    |
+| Infra     | Docker Compose (db + backend + frontend)                |
+| API docs  | Postman collection (`/postman`)                         |
+
+## Quick start (Docker — recommended)
+
+The only prerequisite is **Docker Desktop** (or Docker Engine + Compose v2).
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:3000**. That's it — Postgres is created and seeded
+automatically, the backend and frontend build and start, and you can register an
+account and place an order immediately.
+
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:4000
+- Postgres: localhost:5432 (user `postgres`, password `postgres`, db `quickcart`)
+
+Stop and wipe everything (including the database volume):
+
+```bash
+docker compose down -v
+```
 
 ## Repository layout
 
 ```
 QuickCart/
-  backend/      Express + TypeScript API (layered: routes -> controllers -> services -> repositories)
-  frontend/     Next.js App Router frontend
-  supabase/     schema.sql, seed.sql, policies.sql
-  postman/      Postman collection + environment
-  package.json  root scripts (runs both apps via concurrently)
+  backend/            Express + TypeScript API (layered: routes -> controllers -> services -> repositories)
+  frontend/           Next.js App Router frontend
+  db/init/            schema.sql + seed.sql (auto-run by the Postgres container)
+  postman/            Postman collection + environment
+  docker-compose.yml  db + backend + frontend
+  package.json        root scripts (docker:up, dev via concurrently)
 ```
 
 ## Architecture overview
@@ -31,21 +57,30 @@ The backend follows a **layered architecture** so each concern lives in one plac
 HTTP request
   -> routes/          define paths, attach auth + validation middleware
   -> controllers/     parse the request, call a service, shape the response
-  -> services/        business logic (order total, orchestration)
-  -> repositories/    all Supabase (database) access
+  -> services/        business logic (order pricing, auth, orchestration)
+  -> repositories/    all PostgreSQL access (via `pg`)
   -> response
 ```
 
 Cross-cutting middleware: JWT auth (`middleware/auth.ts`), zod request validation
 (`middleware/validate.ts`), and a centralized error handler (`middleware/errorHandler.ts`)
-that maps typed `AppError`s to JSON responses.
+that maps typed `AppError`s to JSON responses. Every response is wrapped as `{ data: ... }`.
+
+### Authentication
+
+Auth is fully local (no third-party service):
+
+- `POST /auth/register` and `POST /auth/login` hash/verify passwords with **bcrypt**
+  and issue a stateless **JWT** signed with `JWT_SECRET`.
+- `middleware/auth.ts` verifies the `Authorization: Bearer <token>` header and
+  attaches the user to the request.
 
 ### Event-driven pattern (order.created)
 
 Stock deduction is **decoupled** from order creation using Node's `EventEmitter`:
 
-1. `orders.service` persists the order and its items, then emits an `order.created`
-   event on a shared event bus (`events/bus.ts`). It never touches product stock directly.
+1. `orders.service` persists the order and its items (in a transaction), then emits
+   an `order.created` event on a shared bus (`events/bus.ts`). It never touches stock directly.
 2. A separate handler, `events/handlers/inventoryUpdated.handler.ts`, listens for
    `order.created` and deducts stock for each purchased item via the products repository.
 3. Handlers are wired once at boot in `events/registerHandlers.ts`.
@@ -53,89 +88,66 @@ Stock deduction is **decoupled** from order creation using Node's `EventEmitter`
 This keeps order creation and inventory management independent — you could add more
 listeners (emails, analytics) to the same event without changing the order logic.
 
-> Note: because the handler runs after the emit, stock deduction is logically a
-> separate concern. The order API still reports success/failure of the deduction, but
-> the code path stays decoupled through the event bus.
+## API endpoints
 
-## Prerequisites
+| Method | Path                | Auth | Description                                 |
+| ------ | ------------------- | ---- | ------------------------------------------- |
+| GET    | `/health`           | no   | Liveness check                              |
+| POST   | `/auth/register`    | no   | Create an account, returns a JWT            |
+| POST   | `/auth/login`       | no   | Log in, returns a JWT                       |
+| GET    | `/auth/me`          | yes  | Current user from the bearer token          |
+| GET    | `/products`         | no   | List all products                           |
+| GET    | `/products/:id`     | no   | Get a single product                        |
+| POST   | `/orders`           | yes  | Create an order (emits `order.created`)     |
+| GET    | `/orders`           | yes  | List the logged-in user's orders            |
+| POST   | `/events/pageview`  | no   | Record a page view (analytics)              |
+| GET    | `/events/stats`     | no   | Aggregate page-view stats                   |
 
-- Node.js >= 20 (an active LTS; tested on 20 and 22 — see `.nvmrc`)
-- A free [Supabase](https://supabase.com) account
+Authenticated requests send the JWT as `Authorization: Bearer <token>`.
 
-> Using [nvm](https://github.com/nvm-sh/nvm)? Run `nvm use` in the project root to
-> switch to the version pinned in `.nvmrc`.
+## Page analytics (nice-to-have)
 
-## Setup
+Every route change sends a fire-and-forget beacon to `/events/pageview`. The
+**Analytics** page (`/stats`) renders the aggregate: total views and the most-viewed
+paths. See `PageViewTracker`, the `analytics.*` backend layer, and the `page_views` table.
 
-### 1. Create a Supabase project
+## Running without Docker
 
-1. Create a new project at https://supabase.com.
-2. In the SQL Editor, run `supabase/schema.sql`, then `supabase/seed.sql`.
-3. From **Project Settings -> API**, copy the Project URL, the `anon` key, and the
-   `service_role` key.
-4. Under **Authentication -> Providers -> Email**, disable "Confirm email" so that
-   accounts created on the signup page can log in immediately (or leave it on and
-   confirm via the emailed link).
-
-### 2. Configure environment variables
+You need Node.js >= 20 and a local PostgreSQL.
 
 ```bash
+# 1. Create the database and load schema + seed
+createdb quickcart
+psql quickcart -f db/init/01_schema.sql
+psql quickcart -f db/init/02_seed.sql
+
+# 2. Configure env (defaults already point at the local db)
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
-```
 
-Fill in the Supabase values in both files (see comments inside each `.env.example`).
-
-### 3. Install dependencies
-
-```bash
+# 3. Install and run both apps
 npm run install:all
-```
-
-### 4. Run both apps
-
-```bash
 npm run dev
 ```
-
-- Backend API: http://localhost:4000
-- Frontend: http://localhost:3000
-
-You can also run them separately with `npm run dev:backend` and `npm run dev:frontend`.
 
 ## Tests
 
 ```bash
-npm test              # backend + frontend
-npm --prefix backend test
+npm test                  # backend + frontend
+npm --prefix backend test # 18 tests: pricing, inventory handler, auth service
 npm --prefix frontend test
 ```
-
-## API endpoints
-
-| Method | Path            | Auth | Description                                    |
-| ------ | --------------- | ---- | ---------------------------------------------- |
-| GET    | `/health`       | no   | Liveness check                                 |
-| GET    | `/products`     | no   | List all products                              |
-| GET    | `/products/:id` | no   | Get a single product                           |
-| POST   | `/orders`       | yes  | Create an order (emits `order.created`)        |
-| GET    | `/orders`       | yes  | List the logged-in user's orders               |
-
-Authenticated requests send the Supabase access token as `Authorization: Bearer <token>`.
 
 ## Postman
 
 The `postman/` folder ships a runnable collection and environment:
 
-- `QuickCart.postman_collection.json` — Health, Auth, Products, Orders (incl. a 401 negative test)
-- `QuickCart.postman_environment.json` — **QuickCart Local** env vars
+1. Import `QuickCart.postman_collection.json` and `QuickCart.postman_environment.json`,
+   then select the **QuickCart Local** environment.
+2. Run **Auth → Register** (or **Login** if the account exists) — it saves the JWT to `token`.
+3. Run **Products → List products** — it saves the first product's id to `productId`.
+4. Run **Orders → Create order**, then **List my orders**. Re-check the product's
+   stock to see the `order.created` handler deducted it.
 
-Steps:
-
-1. Import both files, then select the **QuickCart Local** environment.
-2. Fill in `supabaseUrl`, `supabaseAnonKey`, `email`, and `password` (an account you created via the signup page).
-3. Run **Auth → Login (get token)** — it stores the JWT in `token`.
-4. Run **Products → List products** — it stores the first product's id in `productId`.
-5. Run **Orders → Create order**, then **List my orders**. Re-check the product's stock to see the `order.created` handler deducted it.
-
-The requests chain via test scripts, so running the folders top-to-bottom works without manual copy-paste.
+Requests chain via test scripts, so running the folders top-to-bottom works without
+manual copy-paste.

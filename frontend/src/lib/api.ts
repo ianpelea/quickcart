@@ -1,9 +1,14 @@
 // Thin wrapper around the backend API. Product reads are called from server
-// components (SSR); order calls are made from the browser with the user's JWT.
+// components (SSR); auth and order calls are made from the browser with the
+// user's JWT.
 
-import { Order, Product } from './types';
+import { AuthUser, Order, Product } from './types';
 
-const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:4000';
+// In Docker, server-side (SSR) fetches reach the backend by its service name,
+// while browser calls use localhost. BACKEND_INTERNAL_URL covers the former.
+const BROWSER_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:4000';
+const SERVER_URL = process.env.BACKEND_INTERNAL_URL ?? BROWSER_URL;
+const BASE_URL = typeof window === 'undefined' ? SERVER_URL : BROWSER_URL;
 
 export class ApiError extends Error {
   status: number;
@@ -20,6 +25,31 @@ async function parse<T>(res: Response): Promise<T> {
     throw new ApiError(message, res.status);
   }
   return json.data as T;
+}
+
+// ---- Auth (called from the browser) ----
+
+export interface AuthResult {
+  token: string;
+  user: AuthUser;
+}
+
+export async function register(email: string, password: string): Promise<AuthResult> {
+  const res = await fetch(`${BROWSER_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  return parse<AuthResult>(res);
+}
+
+export async function login(email: string, password: string): Promise<AuthResult> {
+  const res = await fetch(`${BROWSER_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  return parse<AuthResult>(res);
 }
 
 // ---- Products (public, called during SSR) ----
@@ -42,7 +72,7 @@ export interface CreateOrderItem {
 }
 
 export async function createOrder(items: CreateOrderItem[], token: string): Promise<Order> {
-  const res = await fetch(`${BASE_URL}/orders`, {
+  const res = await fetch(`${BROWSER_URL}/orders`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -54,11 +84,37 @@ export async function createOrder(items: CreateOrderItem[], token: string): Prom
 }
 
 export async function getOrders(token: string): Promise<Order[]> {
-  const res = await fetch(`${BASE_URL}/orders`, {
+  const res = await fetch(`${BROWSER_URL}/orders`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
   });
   return parse<Order[]>(res);
+}
+
+// ---- Analytics (nice-to-have) ----
+
+export interface AnalyticsStats {
+  total: number;
+  top: { path: string; views: number }[];
+}
+
+export function trackPageView(path: string): void {
+  // Fire-and-forget beacon; never blocks or throws in the UI.
+  try {
+    fetch(`${BROWSER_URL}/events/pageview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function getStats(): Promise<AnalyticsStats> {
+  const res = await fetch(`${BASE_URL}/events/stats`, { cache: 'no-store' });
+  return parse<AnalyticsStats>(res);
 }
 
 // Formats a number as USD for display.

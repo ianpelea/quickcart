@@ -1,6 +1,6 @@
 'use client';
 
-// Signup page — Supabase email/password registration.
+// Signup page — email/password registration via the backend auth API.
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

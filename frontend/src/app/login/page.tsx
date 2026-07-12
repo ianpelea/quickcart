@@ -1,6 +1,6 @@
 'use client';
 
-// Login page — Supabase email/password sign-in.
+// Login page — email/password sign-in via the backend auth API.
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

@@ -1,9 +1,9 @@
-// Auth middleware — verifies the Supabase access token from the
-// `Authorization: Bearer <token>` header and attaches the user to the request.
+// Auth middleware — verifies our JWT from the `Authorization: Bearer <token>`
+// header and attaches the user to the request.
 
 import { NextFunction, Request, Response } from 'express';
-import { supabaseAuth } from '../config/supabase';
 import { UnauthorizedError } from '../errors/AppError';
+import { verifyToken } from '../services/auth.service';
 import { AuthUser } from '../types';
 
 // Augment Express's Request with the authenticated user.
@@ -16,7 +16,7 @@ declare global {
   }
 }
 
-export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
   try {
     const header = req.headers.authorization ?? '';
     const [scheme, token] = header.split(' ');
@@ -25,12 +25,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
       throw new UnauthorizedError('Missing or malformed Authorization header');
     }
 
-    const { data, error } = await supabaseAuth.auth.getUser(token);
-    if (error || !data.user) {
-      throw new UnauthorizedError('Invalid or expired token');
-    }
-
-    req.user = { id: data.user.id, email: data.user.email };
+    req.user = verifyToken(token);
     next();
   } catch (err) {
     next(err);

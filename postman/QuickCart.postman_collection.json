@@ -2,7 +2,7 @@
   "info": {
     "name": "QuickCart API",
     "_postman_id": "b1f6c3a2-9d47-4e21-8f3a-quickcart0001",
-    "description": "QuickCart backend API (Express + Supabase).\n\nBase URL, credentials and IDs are read from the **QuickCart Local** environment — import it too and select it before running.\n\n### Getting started\n1. Boot the backend: `npm run dev` (default http://localhost:4000).\n2. Select the **QuickCart Local** environment and fill in `supabaseUrl`, `supabaseAnonKey`, `email`, `password`.\n3. Run **Auth → Login (get token)** — its test script stores the Supabase JWT in the `token` variable used by the Orders requests.\n4. Run **Products → List products** — its test script stores the first product id in `productId`, used by the detail and create-order requests.\n\n### Endpoints\n- `GET /health` — liveness\n- `GET /products` — list products\n- `GET /products/:id` — single product\n- `POST /orders` — create an order (auth) → emits `order.created`, which decrements stock\n- `GET /orders` — the authenticated user's order history",
+    "description": "QuickCart backend API (Express + PostgreSQL, local JWT auth).\n\nBase URL and captured values live in the **QuickCart Local** environment — import it too and select it before running.\n\n### Getting started\n1. Start the stack: `docker compose up --build` (backend on http://localhost:4000).\n2. Select the **QuickCart Local** environment.\n3. Run **Auth → Register** (or **Login** if the account exists) — its test script stores the JWT in `token`.\n4. Run **Products → List products** — its test script stores the first product id in `productId`.\n5. Run **Orders → Create order**, then **List my orders**.\n\nAll responses are wrapped as `{ \"data\": ... }`.\n\n### Endpoints\n- `GET /health` — liveness\n- `POST /auth/register` · `POST /auth/login` · `GET /auth/me`\n- `GET /products` · `GET /products/:id`\n- `POST /orders` (auth) → emits `order.created`, which decrements stock\n- `GET /orders` (auth) — order history\n- `POST /events/pageview` · `GET /events/stats` — page analytics",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -14,12 +14,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["health"]
-            },
-            "description": "Simple liveness probe. Returns { status: 'ok', service, time }."
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "description": "Liveness probe. Returns { status: 'ok', service, time }."
           },
           "event": [
             {
@@ -40,24 +36,40 @@
       "name": "Auth",
       "item": [
         {
-          "name": "Login (get token)",
+          "name": "Register",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "apikey", "value": "{{supabaseAnonKey}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
-            },
-            "url": {
-              "raw": "{{supabaseUrl}}/auth/v1/token?grant_type=password",
-              "host": ["{{supabaseUrl}}"],
-              "path": ["auth", "v1", "token"],
-              "query": [{ "key": "grant_type", "value": "password" }]
-            },
-            "description": "Exchanges email/password for a Supabase access token via GoTrue. The test script saves `access_token` into the `token` environment variable, which the Orders requests send as a Bearer token. The QuickCart backend verifies this JWT to derive the user id."
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
+            "description": "Creates a local account and returns a JWT. The test script saves `data.token` into the `token` variable used by the Orders requests. Re-running with the same email returns 409 — use Login instead."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.environment.set('token', d.token);",
+                  "  pm.test('got a token', () => pm.expect(d.token).to.be.a('string'));",
+                  "} else {",
+                  "  console.log('Register returned', pm.response.code, '- run Login instead.');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "description": "Exchanges email/password for a JWT. Saves `data.token` into the `token` variable."
           },
           "event": [
             {
@@ -66,13 +78,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "const body = pm.response.json();",
-                  "if (body.access_token) {",
-                  "  pm.environment.set('token', body.access_token);",
-                  "  console.log('Saved token to environment.');",
-                  "} else {",
-                  "  console.warn('No access_token in response:', body);",
-                  "}"
+                  "const d = pm.response.json().data;",
+                  "pm.environment.set('token', d.token);",
+                  "pm.test('got a token', () => pm.expect(d.token).to.be.a('string'));"
                 ]
               }
             }
@@ -88,12 +96,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["products"]
-            },
-            "description": "Public. Returns all products. The test script stores the first product's id in `productId` for downstream requests."
+            "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] },
+            "description": "Public. Returns all products. Saves the first product's id in `productId`."
           },
           "event": [
             {
@@ -118,12 +122,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "{{productId}}"]
-            },
-            "description": "Public. Returns a single product. Responds 404 (via AppError) if the id is unknown. Run **List products** first to populate `productId`."
+            "url": { "raw": "{{baseUrl}}/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["products", "{{productId}}"] },
+            "description": "Public. Returns a single product; 404 if unknown. Run **List products** first."
           },
           "event": [
             {
@@ -151,16 +151,9 @@
               { "key": "Authorization", "value": "Bearer {{token}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    { \"product_id\": \"{{productId}}\", \"quantity\": 1 }\n  ]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders"]
-            },
-            "description": "Auth required. Validates items with zod, prices them authoritatively from the DB, creates the order + items, and emits `order.created` — a decoupled handler decrements stock. Run **Login (get token)** and **List products** first.\n\nRequires the `token` and `productId` variables."
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [\n    { \"product_id\": \"{{productId}}\", \"quantity\": 1 }\n  ]\n}" },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Auth required. Validates items with zod, prices them from the DB, creates the order + items, and emits `order.created` — a decoupled handler decrements stock. Run **Register/Login** and **List products** first."
           },
           "event": [
             {
@@ -182,25 +175,16 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    { \"product_id\": \"{{productId}}\", \"quantity\": 1 }\n  ]\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders"]
-            },
-            "description": "Negative test — no Authorization header. The requireAuth middleware should reject this with 401."
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [\n    { \"product_id\": \"{{productId}}\", \"quantity\": 1 }\n  ]\n}" },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Negative test — no Authorization header. requireAuth should reject with 401."
           },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 401', () => pm.response.to.have.status(401));"
-                ]
+                "exec": ["pm.test('status is 401', () => pm.response.to.have.status(401));"]
               }
             }
           ]
@@ -210,12 +194,8 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["orders"]
-            },
-            "description": "Auth required. Returns the authenticated user's orders (newest first) with their line items. Run **Login (get token)** first."
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Auth required. Returns the authenticated user's orders (newest first) with line items."
           },
           "event": [
             {
@@ -225,6 +205,51 @@
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('returns an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Track page view",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"path\": \"/products\"\n}" },
+            "url": { "raw": "{{baseUrl}}/events/pageview", "host": ["{{baseUrl}}"], "path": ["events", "pageview"] },
+            "description": "Records a page view (fire-and-forget). Returns 202."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status is 202', () => pm.response.to.have.status(202));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/events/stats", "host": ["{{baseUrl}}"], "path": ["events", "stats"] },
+            "description": "Aggregate analytics: total views and most-viewed paths."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has a total', () => pm.expect(pm.response.json().data.total).to.be.a('number'));"
                 ]
               }
             }

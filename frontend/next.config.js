@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Self-contained server bundle for the Docker image.
+  output: 'standalone',
   // Monorepo has a root lockfile too; pin tracing to this app to silence the
   // "multiple lockfiles" inference warning.
   outputFileTracingRoot: __dirname,

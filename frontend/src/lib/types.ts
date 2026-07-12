@@ -32,3 +32,9 @@ export interface CartItem {
   product: Product;
   quantity: number;
 }
+
+// The authenticated user returned by the backend auth endpoints.
+export interface AuthUser {
+  id: string;
+  email?: string;
+}
