@@ -27,6 +27,11 @@ Then open **http://localhost:3000**. That's it — Postgres is created and seede
 automatically, the backend and frontend build and start, and you can register an
 account and place an order immediately.
 
+> **Open http://localhost:3000** — not any `http://<hostname>:3000` URL the logs
+> may print. Inside Docker, Next.js prints the container's internal hostname, which
+> your browser can't resolve; the app is always reachable at `localhost` via the
+> mapped port.
+
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:4000
 - Postgres: localhost:5432 (user `postgres`, password `postgres`, db `quickcart`)
