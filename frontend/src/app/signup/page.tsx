@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { StarIcon } from '@/components/icons';
 
 export default function SignupPage() {
   const { signUp } = useAuth();
@@ -46,8 +47,15 @@ export default function SignupPage() {
 
   return (
     <div className="row justify-content-center">
-      <div className="col-12 col-md-6 col-lg-5">
-        <h1 className="h3 mb-4">Create your account</h1>
+      <div className="col-12 col-md-7 col-lg-5">
+        <div className="qc-auth-card">
+          <div className="text-center mb-4">
+            <span className="qc-auth-mark">
+              <StarIcon size={22} />
+            </span>
+            <h1 className="h3 mb-1">Create your account</h1>
+            <p className="text-muted mb-0">Join QuickCart — it only takes a moment.</p>
+          </div>
         {error && (
           <div className="alert alert-danger" role="alert">
             {error}
@@ -84,13 +92,17 @@ export default function SignupPage() {
             />
             <div className="form-text">At least 6 characters.</div>
           </div>
-          <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+          <button type="submit" className="btn btn-primary w-100 py-2" disabled={submitting}>
             {submitting ? 'Creating account…' : 'Sign up'}
           </button>
         </form>
-        <p className="mt-3 mb-0 text-center">
-          Already have an account? <Link href="/login">Log in</Link>
+        <p className="mt-4 mb-0 text-center text-muted">
+          Already have an account?{' '}
+          <Link href="/login" className="fw-semibold">
+            Log in
+          </Link>
         </p>
+        </div>
       </div>
     </div>
   );
