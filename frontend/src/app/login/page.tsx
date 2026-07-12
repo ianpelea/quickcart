@@ -37,8 +37,13 @@ function LoginForm() {
 
   return (
     <div className="row justify-content-center">
-      <div className="col-12 col-md-6 col-lg-5">
-        <h1 className="h3 mb-4">Log in</h1>
+      <div className="col-12 col-md-7 col-lg-5">
+        <div className="qc-auth-card">
+          <div className="text-center mb-4">
+            <span className="qc-auth-mark">🛒</span>
+            <h1 className="h3 mb-1">Welcome back</h1>
+            <p className="text-muted mb-0">Log in to continue shopping.</p>
+          </div>
         {error && (
           <div className="alert alert-danger" role="alert">
             {error}
@@ -73,13 +78,17 @@ function LoginForm() {
               autoComplete="current-password"
             />
           </div>
-          <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+          <button type="submit" className="btn btn-primary w-100 py-2" disabled={submitting}>
             {submitting ? 'Logging in…' : 'Log in'}
           </button>
         </form>
-        <p className="mt-3 mb-0 text-center">
-          Don&apos;t have an account? <Link href="/signup">Sign up</Link>
+        <p className="mt-4 mb-0 text-center text-muted">
+          Don&apos;t have an account?{' '}
+          <Link href="/signup" className="fw-semibold">
+            Sign up
+          </Link>
         </p>
+        </div>
       </div>
     </div>
   );

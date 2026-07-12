@@ -28,10 +28,21 @@ export default async function ProductsPage() {
 
   return (
     <section>
-      <header className="mb-4">
-        <h1 className="h3">Products</h1>
-        <p className="text-muted mb-0">Everyday gear, ready to ship.</p>
+      <header className="qc-hero mb-4 mb-lg-5">
+        <span className="qc-pill">✦ Fresh drop</span>
+        <h1 className="display-6 mb-2">Everyday gear, ready to ship.</h1>
+        <p className="mb-0">
+          Hand-picked essentials — headphones, keyboards, bottles and more. Add to cart and
+          check out in seconds.
+        </p>
       </header>
+
+      {!failed && products.length > 0 && (
+        <div className="d-flex justify-content-between align-items-baseline mb-3">
+          <h2 className="h4 mb-0">All products</h2>
+          <span className="text-muted small">{products.length} items</span>
+        </div>
+      )}
 
       {failed ? (
         <ErrorState message="We couldn't load products. Please make sure the backend is running and try again." />

@@ -3,7 +3,7 @@
 // Top navigation with cart badge and auth-aware actions.
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
@@ -13,6 +13,7 @@ export function Navbar() {
   const { itemCount } = useCart();
   const { showToast } = useToast();
   const router = useRouter();
+  const pathname = usePathname();
 
   async function handleSignOut() {
     await signOut();
@@ -20,14 +21,17 @@ export function Navbar() {
     router.push('/products');
   }
 
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav className="navbar navbar-expand-lg qc-navbar sticky-top py-2">
       <div className="container">
-        <Link className="navbar-brand fw-bold" href="/products">
-          🛒 QuickCart
+        <Link className="navbar-brand qc-brand" href="/products">
+          <span className="qc-brand-mark">🛒</span>
+          QuickCart
         </Link>
         <button
-          className="navbar-toggler"
+          className="navbar-toggler border-0"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#navContent"
@@ -38,42 +42,60 @@ export function Navbar() {
           <span className="navbar-toggler-icon" />
         </button>
         <div className="collapse navbar-collapse" id="navContent">
-          <ul className="navbar-nav me-auto">
+          <ul className="navbar-nav me-auto mt-2 mt-lg-0">
             <li className="nav-item">
-              <Link className="nav-link" href="/products">
+              <Link
+                className={`nav-link ${isActive('/products') ? 'active' : ''}`}
+                href="/products"
+              >
                 Products
               </Link>
             </li>
             {user && (
               <li className="nav-item">
-                <Link className="nav-link" href="/orders">
+                <Link
+                  className={`nav-link ${isActive('/orders') ? 'active' : ''}`}
+                  href="/orders"
+                >
                   My Orders
                 </Link>
               </li>
             )}
           </ul>
-          <ul className="navbar-nav align-items-lg-center">
+          <ul className="navbar-nav align-items-lg-center gap-lg-2">
             <li className="nav-item">
-              <Link className="nav-link position-relative" href="/cart">
-                Cart
-                {itemCount > 0 && (
-                  <span className="badge rounded-pill text-bg-primary ms-1">{itemCount}</span>
-                )}
+              <Link className="nav-link qc-cart-link" href="/cart" aria-label="Cart">
+                <span aria-hidden="true">🛍️</span>
+                <span>Cart</span>
+                {itemCount > 0 && <span className="qc-cart-badge">{itemCount}</span>}
               </Link>
             </li>
             {!loading && !user && (
-              <li className="nav-item">
-                <Link className="btn btn-outline-light btn-sm ms-lg-2" href="/login">
+              <li className="nav-item d-flex gap-2 mt-2 mt-lg-0">
+                <Link className="btn btn-outline-primary btn-sm" href="/login">
                   Login
+                </Link>
+                <Link className="btn btn-primary btn-sm" href="/signup">
+                  Sign up
                 </Link>
               </li>
             )}
             {!loading && user && (
-              <li className="nav-item dropdown">
-                <span className="nav-link small text-truncate d-inline-block" style={{ maxWidth: 180 }}>
+              <li className="nav-item d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                <span
+                  className="qc-avatar"
+                  title={user.email ?? undefined}
+                  aria-hidden="true"
+                >
+                  {(user.email ?? '?').charAt(0)}
+                </span>
+                <span
+                  className="small text-muted text-truncate d-none d-xl-inline"
+                  style={{ maxWidth: 150 }}
+                >
                   {user.email}
                 </span>
-                <button className="btn btn-outline-light btn-sm ms-lg-2" onClick={handleSignOut}>
+                <button className="btn btn-outline-primary btn-sm" onClick={handleSignOut}>
                   Sign out
                 </button>
               </li>
