@@ -102,11 +102,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "const body = pm.response.json();",
-                  "pm.test('returns an array', () => pm.expect(body).to.be.an('array'));",
-                  "if (Array.isArray(body) && body.length) {",
-                  "  pm.environment.set('productId', body[0].id);",
-                  "  console.log('Saved productId:', body[0].id);",
+                  "const products = pm.response.json().data;",
+                  "pm.test('returns an array', () => pm.expect(products).to.be.an('array'));",
+                  "if (Array.isArray(products) && products.length) {",
+                  "  pm.environment.set('productId', products[0].id);",
+                  "  console.log('Saved productId:', products[0].id);",
                   "}"
                 ]
               }
@@ -132,7 +132,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('id matches', () => pm.expect(pm.response.json().id).to.eql(pm.environment.get('productId')));"
+                  "pm.test('id matches', () => pm.expect(pm.response.json().data.id).to.eql(pm.environment.get('productId')));"
                 ]
               }
             }
@@ -169,9 +169,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 201', () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test('order has an id', () => pm.expect(body.id).to.be.a('string'));",
-                  "pm.test('order has a total', () => pm.expect(body.total).to.be.a('number'));"
+                  "const order = pm.response.json().data;",
+                  "pm.test('order has an id', () => pm.expect(order.id).to.be.a('string'));",
+                  "pm.test('order has a total', () => pm.expect(order.total).to.be.a('number'));"
                 ]
               }
             }
@@ -224,7 +224,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  "pm.test('returns an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
                 ]
               }
             }
